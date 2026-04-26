@@ -1,0 +1,17 @@
+{
+  "name": "labprocure-demo-video",
+  "version": "1.0.0",
+  "description": "LabProcure 60-second product demo",
+  "scripts": {
+    "start": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx DemoVideo out/labprocure-demo.mp4 --codec=h264",
+    "render:preview": "remotion render src/index.jsx DemoVideo out/labprocure-preview.mp4 --codec=h264 --scale=0.5"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.291",
+    "@remotion/google-fonts": "4.0.291",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.291"
+  }
+}
