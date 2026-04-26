@@ -1,16 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
 
-/**
- * Wraps any content with hover-reveal inline editing.
- *
- * Props:
- *  - children:       rendered content (read mode)
- *  - originalText:   the raw string being corrected
- *  - question:       experiment question (for embedding)
- *  - category:       'protocol' | 'material' | 'budget' | 'timeline' | 'validation'
- *  - itemLabel:      human label, e.g. "Step 3" or "GelMA (Sigma A1978)"
- *  - onSaved:        callback(correctedText) after successful save
- */
 export default function InlineEdit({
   children,
   originalText,
@@ -19,12 +8,12 @@ export default function InlineEdit({
   itemLabel = '',
   onSaved,
 }) {
-  const [hovered, setHovered]     = useState(false)
-  const [editing, setEditing]     = useState(false)
-  const [draft, setDraft]         = useState(originalText)
-  const [comment, setComment]     = useState('')
-  const [saving, setSaving]       = useState(false)
-  const [saved, setSaved]         = useState(false)
+  const [hovered, setHovered]   = useState(false)
+  const [editing, setEditing]   = useState(false)
+  const [draft, setDraft]       = useState(originalText)
+  const [comment, setComment]   = useState('')
+  const [saving, setSaving]     = useState(false)
+  const [saved, setSaved]       = useState(false)
   const textareaRef = useRef(null)
 
   useEffect(() => {
@@ -35,10 +24,7 @@ export default function InlineEdit({
   }, [editing])
 
   const handleSave = async () => {
-    if (draft.trim() === originalText.trim()) {
-      setEditing(false)
-      return
-    }
+    if (draft.trim() === originalText.trim()) { setEditing(false); return }
     setSaving(true)
     try {
       const res = await fetch('/feedback', {
@@ -74,38 +60,42 @@ export default function InlineEdit({
 
   if (editing) {
     return (
-      <div
-        className="flex flex-col gap-2 p-3 rounded"
-        style={{ border: '1.5px solid var(--accent)', background: 'var(--accent-light)' }}
-      >
+      <div style={{
+        display: 'flex', flexDirection: 'column', gap: 7,
+        padding: '10px 12px', borderRadius: 6,
+        border: '1px solid rgba(0,0,0,0.18)',
+        background: '#FAFAF8',
+        fontFamily: 'Inter, sans-serif',
+      }}>
         <textarea
           ref={textareaRef}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           rows={Math.max(3, Math.ceil(draft.length / 80))}
-          className="sci-input p-2 text-sm resize-none"
-          style={{ fontFamily: "'Source Sans 3', sans-serif", lineHeight: 1.6 }}
+          style={{
+            width: '100%', padding: '8px 10px', resize: 'none',
+            fontFamily: 'Inter, sans-serif', fontSize: 13, color: '#111110',
+            lineHeight: 1.65, background: '#ffffff',
+            border: '1px solid rgba(0,0,0,0.12)', borderRadius: 5, outline: 'none',
+          }}
         />
         <input
           type="text"
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          placeholder="Why this correction? (optional — helps train future plans)"
-          className="sci-input px-3 py-1.5 text-xs"
-          style={{ fontFamily: "'Source Sans 3', sans-serif" }}
+          placeholder="Why this correction? (optional)"
+          style={{
+            padding: '6px 10px', fontSize: 12, color: '#4A4A44',
+            fontFamily: 'Inter, sans-serif',
+            border: '1px solid rgba(0,0,0,0.10)', borderRadius: 5, outline: 'none',
+            background: '#ffffff',
+          }}
         />
-        <div className="flex gap-2">
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="btn-primary px-4 py-1.5 text-xs rounded"
-          >
+        <div style={{ display: 'flex', gap: 7 }}>
+          <button onClick={handleSave} disabled={saving} className="btn-primary" style={{ padding: '5px 12px', fontSize: 12 }}>
             {saving ? 'Saving…' : 'Save Correction'}
           </button>
-          <button
-            onClick={handleCancel}
-            className="btn-ghost px-4 py-1.5 text-xs rounded"
-          >
+          <button onClick={handleCancel} className="btn-ghost" style={{ padding: '5px 12px', fontSize: 12 }}>
             Cancel
           </button>
         </div>
@@ -120,50 +110,41 @@ export default function InlineEdit({
       onMouseLeave={() => setHovered(false)}
       style={{
         borderRadius: 4,
-        background: hovered ? '#eff6ff' : 'transparent',
-        outline: hovered ? '1.5px solid #bfdbfe' : '1.5px solid transparent',
-        transition: 'background 0.15s, outline 0.15s',
-        padding: hovered ? '2px 4px' : '2px 4px',
+        background: hovered ? 'rgba(0,0,0,0.03)' : 'transparent',
+        outline: hovered ? '1px solid rgba(0,0,0,0.12)' : '1px solid transparent',
+        transition: 'background 0.12s, outline 0.12s',
+        padding: '2px 4px',
+        position: 'relative',
       }}
     >
-      {/* Saved flash */}
       {saved && (
-        <span
-          className="absolute right-0 top-0 font-sans text-xs px-2 py-0.5 rounded"
-          style={{ background: 'var(--success-light)', color: 'var(--success)', border: '1px solid #6ee7b7', zIndex: 10, whiteSpace: 'nowrap' }}
-        >
-          ✓ Correction saved
+        <span style={{
+          position: 'absolute', right: 0, top: 0,
+          fontFamily: 'Inter, sans-serif', fontSize: 11,
+          padding: '2px 8px', borderRadius: 4, zIndex: 10, whiteSpace: 'nowrap',
+          background: '#dcf0dc', color: '#2D7A3A', border: '1px solid rgba(45,122,58,0.2)',
+        }}>
+          ✓ Saved
         </span>
       )}
 
       {children}
 
-      {/* Pencil button */}
       {hovered && !saved && (
         <button
           onClick={() => setEditing(true)}
           title="Suggest a correction"
           style={{
-            position: 'absolute',
-            top: 2,
-            right: 2,
-            background: 'white',
-            border: '1px solid var(--border)',
-            borderRadius: 4,
-            padding: '2px 6px',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-            color: 'var(--muted)',
-            fontSize: 11,
-            fontFamily: "'Source Sans 3', sans-serif",
-            fontWeight: 600,
-            boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-            zIndex: 10,
+            position: 'absolute', top: 2, right: 2,
+            background: '#FAFAF8', border: '1px solid rgba(0,0,0,0.12)',
+            borderRadius: 4, padding: '2px 7px', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', gap: 4,
+            color: '#9A9A94', fontSize: 11,
+            fontFamily: 'Inter, sans-serif', fontWeight: 500,
+            boxShadow: '0 1px 3px rgba(0,0,0,0.06)', zIndex: 10,
           }}
         >
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
             <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
           </svg>

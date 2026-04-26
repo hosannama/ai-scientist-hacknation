@@ -2,103 +2,124 @@ import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 
+// ── Overlay ────────────────────────────────────────────────────────────────────
 
 function PlanGeneratingOverlay({ stage, progress }) {
   return (
-    <div
-      style={{
-        position: 'fixed', inset: 0, zIndex: 9999,
-        background: 'rgba(248,250,252,0.92)',
-        backdropFilter: 'blur(6px)',
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        gap: 32,
-      }}
-    >
-      {/* Animated beaker icon */}
-      <div style={{ position: 'relative', width: 64, height: 64 }}>
-        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 3h6M9 3v7l-5 9a1 1 0 00.9 1.5h12.2A1 1 0 0018 19l-5-9V3"/>
-          <path d="M6.5 17.5s1-.5 2.5-.5 2.5.5 4 .5 2.5-.5 2.5-.5" stroke="var(--teal)" strokeWidth="1.2"/>
-        </svg>
-        <div style={{
-          position: 'absolute', bottom: 0, left: '50%', transform: 'translateX(-50%)',
-          width: 6, height: 6, borderRadius: '50%',
-          background: 'var(--accent)',
-          animation: 'bounce 1s ease-in-out infinite',
-        }} />
-      </div>
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 9999,
+      background: 'rgba(242,237,227,0.94)',
+      backdropFilter: 'blur(6px)',
+      display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center',
+      gap: 28, fontFamily: 'Inter, sans-serif',
+    }}>
+      <div style={{
+        width: 36, height: 36, borderRadius: '50%',
+        border: '2px solid rgba(0,0,0,0.08)',
+        borderTopColor: '#111110',
+        animation: 'spin 0.75s linear infinite',
+      }} />
 
-      <div style={{ textAlign: 'center', maxWidth: 380 }}>
-        <h2 className="font-display text-2xl font-bold mb-2" style={{ color: 'var(--ink)' }}>
-          Generating Your Experiment Plan
+      <div style={{ textAlign: 'center', maxWidth: 340 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, color: '#111110', marginBottom: 5 }}>
+          Generating Experiment Plan
         </h2>
-        <p className="font-sans text-sm" style={{ color: 'var(--muted)', minHeight: 20, transition: 'all 0.4s' }}>
+        <p style={{ fontSize: 13, color: '#9A9A94', minHeight: 20, transition: 'all 0.3s' }}>
           {stage || 'Initialising…'}
         </p>
       </div>
 
-      {/* Progress bar */}
-      <div style={{ width: 320, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div style={{ height: 6, background: 'var(--border)', borderRadius: 99, overflow: 'hidden' }}>
+      <div style={{ width: 260 }}>
+        <div style={{ height: 2, background: 'rgba(0,0,0,0.08)', borderRadius: 99, overflow: 'hidden' }}>
           <div style={{
-            height: '100%',
-            width: `${progress}%`,
-            background: 'linear-gradient(90deg, var(--accent), var(--teal))',
-            borderRadius: 99,
-            transition: 'width 0.5s ease',
+            height: '100%', width: `${progress}%`,
+            background: '#111110', borderRadius: 99,
+            transition: 'width 0.45s ease',
           }} />
         </div>
-        <div className="flex justify-end">
-          <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>
-            {Math.round(progress)}%
-          </span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 5 }}>
+          <span style={{ fontFamily: 'Inter, sans-serif', fontSize: 11, color: '#9A9A94' }}>Typically 30–60 s</span>
+          <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#9A9A94' }}>{Math.round(progress)}%</span>
         </div>
       </div>
-
-      <p className="font-sans text-xs" style={{ color: 'var(--muted)', opacity: 0.7 }}>
-        This typically takes 30–60 seconds
-      </p>
-
-      <style>{`
-        @keyframes bounce {
-          0%, 100% { transform: translateX(-50%) translateY(0); }
-          50% { transform: translateX(-50%) translateY(-6px); }
-        }
-      `}</style>
     </div>
   )
 }
 
+// ── Novelty config ─────────────────────────────────────────────────────────────
+
 const NOVELTY_CONFIG = {
   'not found': {
     label: 'Novel — No Prior Protocol Found',
-    color: 'var(--success)',
-    bg: 'var(--success-light)',
-    border: '#6ee7b7',
-    dot: '#059669',
-    description:
-      'No existing protocols match this hypothesis in the searched repositories. This appears to be unexplored territory — proceed with confidence.',
+    color: '#2D7A3A',
+    bg: '#dcf0dc',
+    border: 'rgba(45,122,58,0.2)',
+    dot: '#2D7A3A',
+    description: 'No existing protocols match this hypothesis in the searched repositories. This appears to be unexplored territory — proceed with confidence.',
   },
   'similar work exists': {
     label: 'Similar Work Exists',
-    color: 'var(--warning)',
-    bg: 'var(--warning-light)',
-    border: '#fcd34d',
-    dot: '#d97706',
-    description:
-      'Related or adjacent protocols have been published. Review the references below to understand existing approaches before generating your plan.',
+    color: '#7a5200',
+    bg: '#fff3d6',
+    border: 'rgba(122,82,0,0.2)',
+    dot: '#7a5200',
+    description: 'Related or adjacent protocols have been published. Review the references below to understand existing approaches before generating your plan.',
   },
   'exact match found': {
     label: 'Exact Match Found',
-    color: 'var(--danger)',
-    bg: 'var(--danger-light)',
-    border: '#fca5a5',
-    dot: '#dc2626',
-    description:
-      'An existing protocol closely matches this hypothesis. Consider refining your research question to establish greater novelty.',
+    color: '#C0392B',
+    bg: '#fde8e5',
+    border: 'rgba(192,57,43,0.2)',
+    dot: '#C0392B',
+    description: 'An existing protocol closely matches this hypothesis. Consider refining your research question to establish greater novelty.',
   },
 }
+
+// ── Activity item (mimics Cursor tool call row) ────────────────────────────────
+
+function ActivityItem({ label, done, children }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div style={{ paddingBottom: 2 }}>
+      <button
+        onClick={() => children && setOpen(o => !o)}
+        style={{
+          display: 'flex', alignItems: 'center', gap: 9,
+          width: '100%', padding: '5px 0',
+          background: 'transparent', border: 'none',
+          cursor: children ? 'pointer' : 'default',
+          fontFamily: 'Inter, sans-serif', fontSize: 13, color: '#4A4A44',
+          textAlign: 'left',
+        }}
+      >
+        <span style={{
+          fontFamily: 'JetBrains Mono, monospace', fontSize: 10,
+          color: done ? '#2D7A3A' : '#9A9A94', flexShrink: 0, width: 12,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+        }}>
+          {done
+            ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            : <span style={{ width: 6, height: 6, borderRadius: '50%', border: '1.5px solid #9A9A94', display: 'inline-block' }} />
+          }
+        </span>
+        <span style={{ flex: 1 }}>{label}</span>
+        {children && (
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+            style={{ color: '#9A9A94', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s', flexShrink: 0 }}>
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        )}
+      </button>
+      {open && children && (
+        <div style={{ paddingLeft: 21, paddingBottom: 6 }}>{children}</div>
+      )}
+    </div>
+  )
+}
+
+// ── Main ───────────────────────────────────────────────────────────────────────
 
 export default function QCPage() {
   const navigate  = useNavigate()
@@ -112,10 +133,12 @@ export default function QCPage() {
 
   if (!qcResult || !question) {
     return (
-      <div className="dot-bg min-h-screen flex items-center justify-center">
-        <div className="card p-8 text-center flex flex-col gap-4 items-center" style={{ maxWidth: 360 }}>
-          <p className="font-sans text-sm" style={{ color: 'var(--muted)' }}>No QC data found.</p>
-          <Link to="/" className="btn-primary px-5 py-2 rounded text-sm">← Start over</Link>
+      <div style={{ minHeight: '100vh', background: '#F2EDE3', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, sans-serif' }}>
+        <div style={{ background: '#FAFAF8', border: '1px solid rgba(0,0,0,0.08)', borderRadius: 8, padding: 32, textAlign: 'center', maxWidth: 320 }}>
+          <p style={{ fontSize: 13, color: '#9A9A94', marginBottom: 16 }}>No QC data found.</p>
+          <Link to="/" style={{ display: 'inline-block', background: '#000', color: '#fff', padding: '7px 16px', borderRadius: 5, fontSize: 13, textDecoration: 'none', fontWeight: 500 }}>
+            ← Start over
+          </Link>
         </div>
       </div>
     )
@@ -149,7 +172,7 @@ export default function QCPage() {
         if (done) break
         buffer += decoder.decode(value, { stream: true })
         const lines = buffer.split('\n')
-        buffer = lines.pop() // keep incomplete line
+        buffer = lines.pop()
         for (const line of lines) {
           if (!line.startsWith('data: ')) continue
           const data = JSON.parse(line.slice(6))
@@ -170,124 +193,136 @@ export default function QCPage() {
     }
   }
 
+  const refCount = qcResult.references?.length ?? 0
+
   return (
-    <div className="dot-bg min-h-screen flex flex-col">
+    <div style={{ minHeight: '100vh', background: '#F2EDE3', display: 'flex', flexDirection: 'column', fontFamily: 'Inter, sans-serif' }}>
       {loading && <PlanGeneratingOverlay stage={stage} progress={progress} />}
 
-      {/* Top nav */}
-      <header className="w-full border-b" style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}>
-        <div className="max-w-3xl mx-auto px-6 py-3 flex items-center gap-3">
-          <Link to="/" className="flex items-center gap-2 group">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--accent)' }}>
-              <path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
-            </svg>
-            <span className="font-display font-semibold text-sm" style={{ color: 'var(--ink)' }}>The AI Scientist</span>
-          </Link>
-          <span style={{ color: 'var(--border)' }}>›</span>
-          <span className="font-sans text-sm" style={{ color: 'var(--muted)' }}>Literature QC</span>
-        </div>
+      {/* Top bar */}
+      <header style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        padding: '11px 20px',
+        borderBottom: '1px solid rgba(0,0,0,0.08)',
+        background: '#FAFAF8',
+      }}>
+        <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 5 }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#9A9A94' }}>
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span style={{ fontSize: 12, color: '#9A9A94' }}>The AI Scientist</span>
+        </Link>
+        <span style={{ color: 'rgba(0,0,0,0.2)', fontSize: 12 }}>/</span>
+        <span style={{ fontSize: 12, color: '#4A4A44', fontWeight: 500 }}>Literature QC</span>
       </header>
 
-      <main className="flex-1 flex flex-col items-center px-6 py-10">
-        <div className="w-full max-w-2xl flex flex-col gap-5 stagger">
+      {/* Scrollable content */}
+      <main style={{ flex: 1, display: 'flex', justifyContent: 'center', padding: '28px 20px 100px' }}>
+        <div style={{ width: '100%', maxWidth: 620, display: 'flex', flexDirection: 'column', gap: 20 }}>
 
-          {/* Hypothesis card */}
-          <div className="card px-5 py-4">
-            <p className="font-sans text-xs font-600 uppercase tracking-widest mb-1.5" style={{ color: 'var(--muted)' }}>
+          {/* Hypothesis block — like a user prompt bubble */}
+          <div style={{
+            background: '#FAFAF8',
+            border: '1px solid rgba(0,0,0,0.08)',
+            borderRadius: 8, padding: '13px 18px',
+          }}>
+            <p style={{ fontSize: 10, fontWeight: 500, letterSpacing: '0.07em', color: '#9A9A94', textTransform: 'uppercase', marginBottom: 6 }}>
               Hypothesis
             </p>
-            <p className="font-display text-xl font-semibold leading-snug" style={{ color: 'var(--ink)' }}>
-              "{question}"
-            </p>
+            <p style={{ fontSize: 14, color: '#111110', lineHeight: 1.65 }}>"{question}"</p>
           </div>
 
-          {/* Novelty signal */}
-          <div
-            className="card px-5 py-5 flex flex-col gap-3"
-            style={{ borderColor: cfg.border, background: cfg.bg }}
-          >
-            <div className="flex items-center gap-2.5">
-              <span
-                className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
-                style={{ background: cfg.dot }}
-              />
-              <span className="font-sans font-bold text-sm" style={{ color: cfg.color }}>
-                {cfg.label}
-              </span>
-            </div>
-            <p className="font-sans text-sm leading-relaxed" style={{ color: 'var(--body)' }}>
-              {cfg.description}
-            </p>
-          </div>
-
-          {/* References */}
-          {qcResult.references?.length > 0 && (
-            <div className="card px-5 py-4 flex flex-col gap-3">
-              <p className="font-sans text-xs font-600 uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
-                Retrieved References
-              </p>
-              <ul className="flex flex-col gap-2.5">
-                {qcResult.references.map((url, i) => (
-                  <li key={i} className="flex items-start gap-2.5">
-                    <span
-                      className="font-mono text-xs mt-0.5 flex-shrink-0 px-1.5 py-0.5 rounded"
-                      style={{ color: 'var(--accent)', background: 'var(--accent-light)', border: '1px solid #bfdbfe' }}
-                    >
-                      {i + 1}
-                    </span>
-                    <a
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-sans text-sm break-all hover:underline"
-                      style={{ color: 'var(--accent)' }}
-                    >
-                      {url}
+          {/* Activity feed — Cursor-style tool calls */}
+          <div style={{ paddingLeft: 2 }}>
+            <ActivityItem label="Fetched literature database" done />
+            <ActivityItem label={`Analysed ${refCount} reference${refCount !== 1 ? 's' : ''}`} done />
+            {refCount > 0 && (
+              <ActivityItem label={`Read ${refCount} paper${refCount !== 1 ? 's' : ''}`} done>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5, paddingTop: 2 }}>
+                  {qcResult.references.map((url, i) => (
+                    <a key={i} href={url} target="_blank" rel="noopener noreferrer"
+                      style={{ display: 'flex', alignItems: 'baseline', gap: 7, textDecoration: 'none', wordBreak: 'break-all' }}>
+                      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, color: '#9A9A94', flexShrink: 0 }}>[{i + 1}]</span>
+                      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 11, color: '#4A4A44', lineHeight: 1.5, borderBottom: '1px solid rgba(0,0,0,0.12)' }}>{url}</span>
                     </a>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </div>
+              </ActivityItem>
+            )}
+          </div>
+
+          {/* Novelty signal result */}
+          <div style={{
+            background: cfg.bg,
+            border: `1px solid ${cfg.border}`,
+            borderRadius: 8, padding: '13px 18px',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7 }}>
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: cfg.dot, flexShrink: 0, display: 'inline-block' }} />
+              <span style={{ fontSize: 13, fontWeight: 600, color: cfg.color }}>{cfg.label}</span>
             </div>
-          )}
+            <p style={{ fontSize: 13, color: '#4A4A44', lineHeight: 1.65 }}>{cfg.description}</p>
+          </div>
 
           {/* Context summary */}
           {qcResult.context_summary && (
-            <div className="card px-5 py-4 flex flex-col gap-3">
-              <p className="font-sans text-xs font-600 uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
+            <div>
+              <p style={{ fontSize: 10, fontWeight: 500, letterSpacing: '0.07em', color: '#9A9A94', textTransform: 'uppercase', marginBottom: 8 }}>
                 Literature Snapshot
               </p>
-              <div
-                className="font-sans text-sm leading-relaxed max-h-40 overflow-y-auto pr-1"
-                style={{ color: 'var(--body)', whiteSpace: 'pre-wrap' }}
-              >
+              <div style={{
+                fontSize: 13, color: '#4A4A44', lineHeight: 1.7,
+                whiteSpace: 'pre-wrap', maxHeight: 160, overflowY: 'auto',
+                padding: '12px 16px',
+                background: '#FAFAF8',
+                border: '1px solid rgba(0,0,0,0.07)',
+                borderRadius: 6,
+              }}>
                 {qcResult.context_summary}
               </div>
             </div>
           )}
 
           {error && (
-            <p
-              className="font-sans text-sm px-4 py-2 rounded"
-              style={{ color: 'var(--danger)', background: 'var(--danger-light)', border: '1px solid #fca5a5' }}
-            >
+            <p style={{ fontSize: 13, padding: '9px 13px', borderRadius: 5, color: '#C0392B', background: '#fde8e5', border: '1px solid rgba(192,57,43,0.2)' }}>
               {error}
             </p>
           )}
-
-          {/* CTA */}
-          <button
-            onClick={handleProceed}
-            disabled={loading}
-            className="btn-primary w-full py-3.5 rounded text-base"
-          >
-            {'Proceed to Plan Generation →'}
-          </button>
-
-          <p className="font-sans text-xs text-center" style={{ color: 'var(--muted)' }}>
-            Plan generation uses GPT-4o with structured output and may take up to a minute.
-          </p>
         </div>
       </main>
+
+      {/* Fixed bottom CTA — like Cursor's composer bar */}
+      <div style={{
+        position: 'fixed', bottom: 0, left: 0, right: 0,
+        padding: '14px 20px',
+        background: 'rgba(242,237,227,0.96)',
+        borderTop: '1px solid rgba(0,0,0,0.08)',
+        backdropFilter: 'blur(4px)',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+      }}>
+        <button
+          onClick={handleProceed}
+          disabled={loading}
+          style={{
+            background: '#000', color: '#fff', border: 'none', borderRadius: 6,
+            padding: '10px 28px',
+            fontFamily: 'Inter, sans-serif', fontSize: 14, fontWeight: 500,
+            cursor: loading ? 'not-allowed' : 'pointer',
+            opacity: loading ? 0.45 : 1,
+            display: 'flex', alignItems: 'center', gap: 8,
+            transition: 'opacity 0.15s',
+          }}
+        >
+          Proceed to Plan Generation
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+        <p style={{ fontSize: 11, color: '#9A9A94' }}>
+          Plan generation uses structured output — typically 30–60 s
+        </p>
+      </div>
     </div>
   )
 }
